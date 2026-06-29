@@ -41,12 +41,16 @@ import org.springframework.retry.backoff.ExponentialBackOffPolicy;
 import org.springframework.retry.backoff.Sleeper;
 import org.springframework.retry.interceptor.RetryInterceptorBuilder;
 import org.springframework.retry.listener.RetryListenerSupport;
+import org.springframework.retry.policy.MapRetryContextCache;
+import org.springframework.retry.policy.RetryContextCache;
 import org.springframework.retry.policy.SimpleRetryPolicy;
 import org.springframework.retry.support.RetryTemplate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -253,6 +257,42 @@ public class EnableRetryTests {
 		service.service5();
 		assertEquals(12, service.getCount());
 		context.close();
+	}
+
+	@Test
+	public void testAdviceUsesQualifiedRetryContextCaches() {
+		AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(
+				QualifiedRetryContextCachesConfiguration.class);
+		try {
+			RetryConfiguration config = context.getBean(RetryConfiguration.class);
+			AnnotationAwareRetryOperationsInterceptor advice = (AnnotationAwareRetryOperationsInterceptor) new DirectFieldAccessor(
+					config).getPropertyValue("advice");
+			DirectFieldAccessor accessor = new DirectFieldAccessor(advice);
+			assertSame(context.getBean("retryContextCache"), accessor.getPropertyValue("retryContextCache"));
+			assertSame(context.getBean("circuitBreakerRetryContextCache"),
+					accessor.getPropertyValue("circuitBreakerRetryContextCache"));
+		}
+		finally {
+			context.close();
+		}
+	}
+
+	@Test
+	public void testAdviceUsesRetryContextCacheWhenSingleInstance() {
+		AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(
+				SingleRetryContextCacheConfiguration.class);
+		try {
+			RetryConfiguration config = context.getBean(RetryConfiguration.class);
+			AnnotationAwareRetryOperationsInterceptor advice = (AnnotationAwareRetryOperationsInterceptor) new DirectFieldAccessor(
+					config).getPropertyValue("advice");
+			DirectFieldAccessor accessor = new DirectFieldAccessor(advice);
+			assertSame(context.getBean("customRetryContextCache"), accessor.getPropertyValue("retryContextCache"));
+			assertNotSame(context.getBean("customRetryContextCache"),
+					accessor.getPropertyValue("circuitBreakerRetryContextCache"));
+		}
+		finally {
+			context.close();
+		}
 	}
 
 	private Object target(Object target) {
@@ -477,6 +517,33 @@ public class EnableRetryTests {
 		@Bean
 		public NotAnnotatedInterface notAnnotatedInterface() {
 			return new RetryableImplementation();
+		}
+
+	}
+
+	@Configuration
+	@EnableRetry
+	protected static class QualifiedRetryContextCachesConfiguration {
+
+		@Bean
+		public RetryContextCache retryContextCache() {
+			return new MapRetryContextCache();
+		}
+
+		@Bean
+		public RetryContextCache circuitBreakerRetryContextCache() {
+			return new MapRetryContextCache();
+		}
+
+	}
+
+	@Configuration
+	@EnableRetry
+	protected static class SingleRetryContextCacheConfiguration {
+
+		@Bean
+		public RetryContextCache customRetryContextCache() {
+			return new MapRetryContextCache(1024, true);
 		}
 
 	}

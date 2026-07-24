@@ -26,7 +26,7 @@
 		</license>
 	</licenses>
 	<properties>
-		<revision>1.3.4</revision>
+		<revision>1.3.4-rxlogix-1</revision>
 		<disable.checks>false</disable.checks>
 		<java.version>1.6</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -293,5 +293,13 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<distributionManagement>
+		<repository>
+			<id>RXLOGIX-thirdparty</id>
+			<name>RXLogix Thirdparty Repository</name>
+			<url>https://nexus-repo-eng.rxlogix.com/repository/thirdparty</url>
+		</repository>
+	</distributionManagement>
 
 </project>

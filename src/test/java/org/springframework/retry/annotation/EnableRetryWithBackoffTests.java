@@ -75,8 +75,8 @@ public class EnableRetryWithBackoffTests {
 		assertEquals(3, service.getCount());
 		List<Long> periods = context.getBean(PeriodSleeper.class).getPeriods();
 		assertNotEquals("[1000, 1100]", context.getBean(PeriodSleeper.class).getPeriods().toString());
-		assertTrue("Wrong periods: " + periods, periods.get(0) > 1000);
-		assertTrue("Wrong periods: " + periods, periods.get(1) > 1100 && periods.get(1) < 1210);
+		assertTrue("Wrong periods: " + periods, periods.get(0) >= 1000 && periods.get(0) < 1100);
+		assertTrue("Wrong periods: " + periods, periods.get(1) >= 1100 && periods.get(1) < 1210);
 		context.close();
 	}
 
@@ -88,8 +88,8 @@ public class EnableRetryWithBackoffTests {
 		assertEquals(3, service.getCount());
 		List<Long> periods = context.getBean(PeriodSleeper.class).getPeriods();
 		assertNotEquals("[1000, 1100]", context.getBean(PeriodSleeper.class).getPeriods().toString());
-		assertTrue("Wrong periods: " + periods, periods.get(0) > 1000);
-		assertTrue("Wrong periods: " + periods, periods.get(1) > 1100 && periods.get(1) < 1210);
+		assertTrue("Wrong periods: " + periods, periods.get(0) >= 1000 && periods.get(0) < 1100);
+		assertTrue("Wrong periods: " + periods, periods.get(1) >= 1100 && periods.get(1) < 1210);
 		context.close();
 	}
 
